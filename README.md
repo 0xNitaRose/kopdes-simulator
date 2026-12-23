@@ -1,6 +1,6 @@
-# KOPDES Simulator
+# KOPDES Simulator 3D
 
-Game simulator mengelola Koperasi Desa (Kopdes) Merah Putih di browser, gratis dan bisa dimainkan di HP maupun desktop.
+Game simulator 3D mengelola Koperasi Desa (Kopdes) Merah Putih di browser, gratis dan bisa dimainkan di HP maupun desktop. Desanya tampil dalam 3D: geser untuk memutar kamera, cubit untuk zoom, dan ketuk bangunan unit usaha untuk langsung membuka kartunya. Truk logistik, warga, awan, dan bendera Merah Putih bergerak hidup; bangunan yang belum dibuka tampak abu-abu terkunci, bar di atas bangunan menunjukkan stok, dan bintang berputar menandai promo aktif.
 
 Mainkan di: https://0xnitarose.github.io/kopdes-simulator/
 
