@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KOPDES Simulator — Koperasi Desa Merah Putih</title>
+<meta name="description" content="Game simulator mengelola Koperasi Desa: gerai sembako, pupuk, apotek, LPG, logistik, simpan pinjam, anggota, dan SHU.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--red:#c8102e;--red2:#8f0a20;--green:#1e7d46;--green2:#145c33;--cream:#fff8ec;--ink:#243028;--muted:#6b7a6f;--gold:#f2b705;--card:#ffffff;--line:#e7ddc9}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#bfe6ff 0,#eaf7e9 340px,#f6efdd 341px);color:var(--ink)}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;font-weight:700;transition:transform .08s,filter .15s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1080px;margin:0 auto;padding:10px 12px 84px}
+/* ---------- scene ---------- */
+.scene{position:relative;height:230px;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(30,60,40,.25);background:linear-gradient(180deg,#7ec8f7 0%,#bfe6ff 55%,#dff3d8 56%,#a8d98a 100%)}
+.sun{position:absolute;top:16px;right:26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fff3b0,#ffd93b);box-shadow:0 0 34px 12px rgba(255,217,59,.55)}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92;animation:drift linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:86px;height:24px;top:26px;left:-100px;animation-duration:46s}.c1:before{width:38px;height:38px;top:-18px;left:14px}.c1:after{width:26px;height:26px;top:-12px;left:46px}
+.c2{width:64px;height:18px;top:64px;left:-80px;animation-duration:64s;animation-delay:-30s}.c2:before{width:28px;height:28px;top:-14px;left:10px}.c2:after{width:20px;height:20px;top:-9px;left:34px}
+@keyframes drift{to{transform:translateX(1250px)}}
+.hill{position:absolute;bottom:52px;border-radius:50%;background:#7fbf6a}
+.h1{width:420px;height:150px;left:-140px}.h2{width:460px;height:170px;right:-170px;background:#6db45c}
+.sawah{position:absolute;left:0;right:0;bottom:0;height:58px;background:repeating-linear-gradient(90deg,#8fd16f 0 34px,#79c25c 34px 68px);border-top:5px solid #5da34a}
+.sawah:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,255,255,.28) 13px 15px)}
+.road{position:absolute;left:0;right:0;bottom:34px;height:22px;background:#5b5b5b}
+.road:after{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 52px)}
+.building{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);width:250px;text-align:center;z-index:3}
+.roof{height:0;border-left:135px solid transparent;border-right:135px solid transparent;border-bottom:44px solid var(--red);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.sign{background:linear-gradient(180deg,#fff,#ffeeda);border:3px solid var(--red);border-radius:8px;padding:4px 2px;font-weight:900;color:var(--red2);font-size:19px;letter-spacing:.4px;line-height:1.05}
+.sign small{display:block;font-size:10.5px;color:var(--green2);letter-spacing:2.5px}
+.wall{background:linear-gradient(180deg,#fffdf6,#f3e7cf);height:64px;display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:0 16px;border-left:3px solid #e2d3b4;border-right:3px solid #e2d3b4}
+.door{width:38px;height:50px;background:linear-gradient(180deg,#8a5a33,#6e4525);border-radius:6px 6px 0 0;position:relative}
+.door:after{content:"";position:absolute;right:5px;top:24px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.win{width:44px;height:34px;background:linear-gradient(180deg,#bfe6ff,#7ec8f7);border:3px solid #c9b489;border-radius:5px;margin-bottom:16px}
+.flagpole{position:absolute;left:calc(50% - 168px);bottom:48px;width:4px;height:118px;background:#9a9a9a;z-index:2}
+.flag{position:absolute;top:0;left:4px;width:44px;height:28px;background:linear-gradient(180deg,var(--red) 50%,#fff 50%);border:1px solid rgba(0,0,0,.15);animation:wave 1.6s ease-in-out infinite;transform-origin:left center}
+@keyframes wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-4deg)}}
+.house{position:absolute;bottom:52px;width:64px;z-index:2}
+.house .r{height:0;border-left:36px solid transparent;border-right:36px solid transparent;border-bottom:24px solid #a85b2a}
+.house .b{background:#fff3da;height:38px;border:2px solid #e2d3b4;display:flex;justify-content:center;align-items:flex-end}
+.house .d{width:16px;height:26px;background:#7a4a26;border-radius:3px 3px 0 0}
+.tree{position:absolute;bottom:50px;z-index:2;text-align:center}
+.tree .t{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#57b06a,#2e7d46);margin:0 auto}
+.tree .s{width:8px;height:20px;background:#7a4a26;margin:-4px auto 0}
+.truck{position:absolute;bottom:36px;left:-90px;font-size:34px;z-index:4;animation:drive 14s linear infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+@keyframes drive{0%{left:-90px}55%{left:calc(100% + 20px)}100%{left:calc(100% + 20px)}}
+.titlebar{position:absolute;top:10px;left:12px;z-index:5;background:rgba(255,255,255,.88);border-radius:14px;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.titlebar b{font-size:20px;color:var(--red2)}
+.titlebar span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.6px}
+.lang{position:absolute;top:10px;right:12px;z-index:6;display:flex;gap:5px}
+.lang button{background:rgba(255,255,255,.9);padding:6px 11px;font-size:13px;color:var(--ink)}
+.lang button.on{background:var(--red);color:#fff}
+/* ---------- HUD ---------- */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 10px;box-shadow:0 3px 10px rgba(90,70,30,.07)}
+.stat .k{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.stat .v{font-size:18px;font-weight:900;margin-top:1px}
+.stat .s{font-size:11.5px;color:var(--muted);font-weight:600}
+.bar{height:8px;background:#eee3cb;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#43b06a);border-radius:99px;transition:width .4s}
+.controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.controls button{padding:12px 16px;font-size:15px;color:#fff;background:var(--green);box-shadow:0 4px 0 var(--green2)}
+.controls button.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #d8cba9;border:1px solid var(--line)}
+.controls button.red{background:var(--red);box-shadow:0 4px 0 var(--red2)}
+.controls .sp{flex:1}
+h2{font-size:17px;margin:20px 2px 9px;color:var(--green2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px;box-shadow:0 3px 10px rgba(90,70,30,.07)}
+.card.locked{opacity:.85;background:linear-gradient(180deg,#fff,#fbf3df)}
+.uhead{display:flex;align-items:center;gap:10px}
+.uicon{font-size:32px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--cream);border-radius:14px;border:1px solid var(--line)}
+.uhead b{font-size:16px;display:block}
+.uhead span{font-size:12px;color:var(--muted);font-weight:600}
+.lvl{margin-left:auto;background:var(--gold);color:#5c4300;font-size:12px;font-weight:900;padding:4px 9px;border-radius:99px}
+.rows{margin-top:10px;font-size:13.5px;display:grid;gap:5px}
+.rows div{display:flex;justify-content:space-between}
+.rows span{color:var(--muted);font-weight:600}
+.stockbar{height:9px;background:#eee3cb;border-radius:99px;overflow:hidden}
+.stockbar i{display:block;height:100%;background:linear-gradient(90deg,#f2b705,#43b06a);transition:width .4s}
+.pricectl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pricectl button{width:38px;height:38px;font-size:19px;background:var(--cream);border:1px solid var(--line);color:var(--ink)}
+.pricectl .pv{flex:1;text-align:center;font-weight:900;font-size:16px}
+.pricectl .pv small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+.btnrow{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.btnrow button{flex:1;padding:10px 6px;font-size:13.5px;background:var(--green);color:#fff;min-width:82px}
+.btnrow button.alt{background:var(--cream);color:var(--ink);border:1px solid var(--line)}
+.btnrow button.gold{background:var(--gold);color:#5c4300}
+.unlock{width:100%;padding:13px;background:var(--red);color:#fff;font-size:15px;margin-top:10px}
+.loan{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.loan:last-child{border-bottom:none}
+.avatar{font-size:26px;width:46px;height:46px;border-radius:50%;background:var(--cream);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.loan .info{flex:1;font-size:13.5px}
+.loan .info b{display:block;font-size:14.5px}
+.risk{font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px}
+.risk.low{background:#dcf2e3;color:var(--green2)}.risk.mid{background:#fdf0c3;color:#7a5b00}.risk.high{background:#fbd9de;color:var(--red2)}
+.loan button{padding:9px 13px;background:var(--green);color:#fff;font-size:13px}
+.loan button.no{background:var(--cream);color:var(--ink);border:1px solid var(--line)}
+.mission{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.mission:last-child{border-bottom:none}
+.mission .box{width:24px;height:24px;border-radius:7px;border:2px solid #cbbd97;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;flex:none}
+.mission.done .box{background:var(--green);border-color:var(--green)}
+.mission.done{color:var(--muted)}
+.mission .prog{margin-left:auto;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+#log{max-height:230px;overflow:auto;font-size:13.5px;display:grid;gap:7px}
+#log div{background:var(--cream);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+#log b{color:var(--green2)}
+canvas#chart{width:100%;height:110px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.hud{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.scene{height:205px}.building{width:215px}.roof{border-left-width:116px;border-right-width:116px}.flagpole{left:calc(50% - 142px)}.house{display:none}}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(24,36,28,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .22s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.modal .big{font-size:46px;text-align:center}
+.modal h3{margin:8px 0 6px;text-align:center;font-size:20px}
+.modal p{margin:0 0 16px;text-align:center;color:#4c5a50;font-size:14.5px;line-height:1.5}
+.modal button{width:100%;padding:13px;margin-top:8px;font-size:15px;background:var(--green);color:#fff}
+.modal button.alt{background:var(--cream);color:var(--ink);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(20px);background:#243028;color:#fff;padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.watermark{position:fixed;left:0;right:0;bottom:0;z-index:40;text-align:center;padding:9px;background:rgba(255,248,236,.94);border-top:1px solid var(--line);font-size:13.5px;font-weight:700}
+.watermark a{color:var(--red2);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="scene">
+    <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+    <div class="hill h1"></div><div class="hill h2"></div>
+    <div class="house" style="left:26px"><div class="r"></div><div class="b"><div class="d"></div></div></div>
+    <div class="house" style="right:30px"><div class="r"></div><div class="b"><div class="d"></div></div></div>
+    <div class="tree" style="left:120px"><div class="t"></div><div class="s"></div></div>
+    <div class="tree" style="right:118px"><div class="t"></div><div class="s"></div></div>
+    <div class="flagpole"><div class="flag"></div></div>
+    <div class="building">
+      <div class="roof"></div>
+      <div class="sign">KOPDES<small>MERAH PUTIH</small></div>
+      <div class="wall"><div class="win"></div><div class="door"></div><div class="win"></div></div>
+    </div>
+    <div class="road"></div><div class="sawah"></div>
+    <div class="truck">🚚</div>
+    <div class="titlebar"><b>🏪 KOPDES Simulator</b><span id="subtitle">KELOLA KOPERASI DESAMU</span></div>
+    <div class="lang"><button id="langId" class="on" onclick="setLang('id')">🇮🇩 ID</button><button id="langEn" onclick="setLang('en')">EN</button></div>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><div class="k" id="kCash">💰 Kas Koperasi</div><div class="v" id="vCash">-</div><div class="s" id="vCashSub">-</div></div>
+    <div class="stat"><div class="k" id="kDay">📅 Hari</div><div class="v" id="vDay">-</div><div class="s" id="vDate">-</div></div>
+    <div class="stat"><div class="k" id="kMembers">👥 Anggota</div><div class="v" id="vMembers">-</div><div class="s" id="vMembersSub">-</div></div>
+    <div class="stat"><div class="k" id="kTrust">❤️ Kepercayaan</div><div class="v" id="vTrust">-</div><div class="bar"><i id="trustBar"></i></div></div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPlay" onclick="togglePlay()">▶️ <span id="tPlay">Jalankan</span></button>
+    <button class="alt" id="btnSpeed" onclick="cycleSpeed()">⏩ 1×</button>
+    <button class="alt" onclick="nextDay()">🌅 <span id="tNext">Hari Berikutnya</span></button>
+    <div class="sp"></div>
+    <button class="red" id="btnShu" onclick="bagiSHU()">🎁 <span id="tShu">Bagi SHU</span></button>
+    <button class="alt" onclick="resetGame()">↺ <span id="tReset">Ulang</span></button>
+  </div>
+
+  <h2 id="hUnits">🏪 Unit Usaha</h2>
+  <div class="grid" id="units"></div>
+
+  <div class="two">
+    <div>
+      <h2 id="hLoans">🤝 Simpan Pinjam — Pengajuan Anggota</h2>
+      <div class="card"><div id="loans"></div><div id="activeLoans" style="margin-top:10px;font-size:13px;color:var(--muted);font-weight:600"></div></div>
+    </div>
+    <div>
+      <h2 id="hMissions">🎯 Target Desa</h2>
+      <div class="card"><div id="missions"></div></div>
+      <h2 id="hChart">📈 Grafik Kas</h2>
+      <div class="card"><canvas id="chart" width="520" height="110"></canvas></div>
+    </div>
+  </div>
+
+  <h2 id="hLog">📰 Kabar Desa</h2>
+  <div class="card"><div id="log"></div></div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<div class="watermark"><span id="wmText">Dibuat oleh</span> <a href="https://x.com/0xNitaRose" target="_blank" rel="noopener">@0xNitaRose</a></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const rp=n=>{const a=Math.abs(n);const s=n<0?"-":"";if(a>=1e9)return s+"Rp "+(a/1e9).toFixed(2).replace(".",",")+" M";if(a>=1e6)return s+"Rp "+(a/1e6).toFixed(1).replace(".",",")+" jt";if(a>=1e3)return s+"Rp "+Math.round(a/1e3)+" rb";return s+"Rp "+Math.round(a)};
+const num=n=>Math.round(n).toLocaleString("id-ID");
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const UNIT_DEFS=[
+ {id:"sembako",icon:"🛒",name:"Gerai Sembako",en:"Grocery Store",desc:"Beras, minyak, gula, telur",descEn:"Rice, oil, sugar, eggs",cost:18000,price:24000,demand:52,stock:260,cap:420,staff:2,open:true},
+ {id:"pupuk",icon:"🌱",name:"Pupuk & Pertanian",en:"Fertilizer & Farming",desc:"Pupuk, benih, alat tani",descEn:"Fertilizer, seeds, tools",cost:45000,price:58000,demand:23,stock:90,cap:170,staff:1,open:true},
+ {id:"lpg",icon:"🔥",name:"Agen LPG 3 Kg",en:"LPG Agent",desc:"Gas melon untuk warga",descEn:"Cooking gas for villagers",cost:16000,price:20500,demand:30,stock:0,cap:120,staff:1,open:false,unlock:15000000},
+ {id:"apotek",icon:"💊",name:"Apotek Desa",en:"Village Pharmacy",desc:"Obat & vitamin warga",descEn:"Medicine & vitamins",cost:32000,price:46000,demand:22,stock:0,cap:140,staff:1,open:false,unlock:25000000},
+ {id:"logistik",icon:"🚚",name:"Logistik & Angkutan",en:"Logistics & Transport",desc:"Angkut panen ke kota",descEn:"Haul harvests to the city",cost:120000,price:185000,demand:10,stock:0,cap:40,staff:2,open:false,unlock:40000000},
+];
+const NAMES=["Bu Sari","Pak Budi","Bu Ani","Pak Joko","Bu Rina","Pak Slamet","Bu Dewi","Pak Agus","Bu Fitri","Pak Bambang","Bu Lestari","Pak Dedi","Bu Wati","Pak Herman","Bu Yuni","Pak Rudi"];
+const FACES=["🧕","👨‍🌾","👩‍🌾","👴","👵","🧑‍🌾","👩","👨"];
+const PURPOSES=[["Modal warung kelontong","Small shop capital"],["Beli bibit & pupuk","Seeds & fertilizer"],["Perbaiki gerobak dagang","Repair food cart"],["Modal ternak ayam","Chicken farming"],["Biaya sekolah anak","School fees"],["Beli mesin jahit","Sewing machine"],["Modal jualan gorengan","Snack stall capital"],["Perbaiki atap rumah","Roof repair"]];
+const EVENTS=[
+ {icon:"🌾",t:"Panen Raya!",te:"Great Harvest!",d:"Panen padi melimpah. Warga butuh angkutan dan pupuk untuk musim berikutnya.",de:"Rice harvest is abundant. Villagers need transport and fertilizer.",a:"Bantu angkut panen (+kepercayaan)",ae:"Help haul the harvest (+trust)",b:"Fokus jualan saja",be:"Just focus on sales",fa:s=>{s.trust+=5;s.cash+=2500000;return "Warga senang dibantu, kas bertambah dari jasa angkut."},fb:s=>{s.trust-=2;return "Warga sedikit kecewa, kopdes terasa jauh."}},
+ {icon:"🌶️",t:"Harga Cabai Melambung",te:"Chili Prices Soar",d:"Harga cabai di pasar naik 2× lipat. Stok sembako jadi incaran warga.",de:"Market chili prices doubled. Grocery stock is in high demand.",a:"Jaga harga tetap wajar",ae:"Keep prices fair",b:"Ikut naikkan harga",be:"Raise prices too",fa:s=>{s.trust+=6;return "Warga memuji kopdes yang tidak ikut-ikutan mahal."},fb:s=>{s.cash+=4000000;s.trust-=6;return "Kas naik, tapi warga mengeluh."}},
+ {icon:"🛣️",t:"Jalan Desa Rusak",te:"Damaged Village Road",d:"Jalan menuju kota berlubang, truk logistik melambat dan biaya kirim naik.",de:"The road to town is potholed, deliveries slow down.",a:"Sumbang perbaikan jalan",ae:"Fund road repairs",b:"Biarkan saja",be:"Leave it",fa:s=>{s.cash-=6000000;s.trust+=7;s.members+=ri(4,10);return "Jalan mulus lagi, warga makin percaya."},fb:s=>{s.trust-=4;return "Pengiriman tersendat beberapa hari."}},
+ {icon:"🏥",t:"Posyandu Butuh Bantuan",te:"Health Post Needs Help",d:"Posyandu kekurangan vitamin untuk balita dan lansia.",de:"The health post is short on vitamins.",a:"Donasikan vitamin",ae:"Donate vitamins",b:"Belum bisa membantu",be:"Can't help yet",fa:s=>{s.cash-=2000000;s.trust+=6;return "Ibu-ibu posyandu berterima kasih."},fb:s=>{s.trust-=3;return "Posyandu mencari bantuan ke tempat lain."}},
+ {icon:"🎉",t:"Hajatan Desa",te:"Village Celebration",d:"Musim hajatan tiba! Permintaan sembako dan LPG melonjak minggu ini.",de:"Celebration season! Demand for groceries and LPG surges.",a:"Stok besar-besaran",ae:"Stock up big",b:"Stok seperti biasa",be:"Normal stock",fa:s=>{s.boost=1.6;s.boostDays=5;return "Permintaan naik 60% selama 5 hari."},fb:s=>{s.boost=1.3;s.boostDays=5;return "Permintaan naik 30% selama 5 hari."}},
+ {icon:"🔍",t:"Audit Koperasi",te:"Cooperative Audit",d:"Dinas Koperasi datang memeriksa pembukuan kopdesmu.",de:"Officials audit your cooperative's books.",a:"Tunjukkan laporan rapi",ae:"Show tidy reports",b:"Minta tunda audit",be:"Ask to postpone",fa:s=>{if(s.trust>=60){s.cash+=8000000;s.trust+=4;return "Audit lolos! Dapat hibah pembinaan Rp 8 jt."}s.trust-=5;return "Pembukuan dinilai perlu dibenahi."},fb:s=>{s.trust-=6;return "Petugas curiga, kepercayaan turun."}},
+ {icon:"☔",t:"Musim Hujan Tiba",te:"Rainy Season",d:"Hujan deras tiap sore. Warga malas ke pasar kota, belanja di kopdes saja.",de:"Heavy rain daily. Villagers shop at the kopdes instead.",a:"Buka lebih lama",ae:"Open longer hours",b:"Jam biasa saja",be:"Normal hours",fa:s=>{s.boost=1.35;s.boostDays=6;s.cash-=1000000;return "Lembur karyawan, penjualan naik."},fb:s=>{s.boost=1.15;s.boostDays=6;return "Penjualan naik sedikit."}},
+ {icon:"🐔",t:"Wabah Ayam",te:"Chicken Outbreak",d:"Beberapa ternak ayam warga sakit. Harga telur di pasar naik.",de:"Village chickens fall ill. Egg prices rise.",a:"Jual telur harga wajar",ae:"Sell eggs at fair price",b:"Naikkan harga telur",be:"Raise egg prices",fa:s=>{s.trust+=5;return "Warga terbantu di masa sulit."},fb:s=>{s.cash+=2500000;s.trust-=5;return "Untung naik, omongan warga juga naik."}},
+];
+const MISSIONS=[
+ {t:"Anggota mencapai 250 orang",te:"Reach 250 members",get:s=>s.members,target:250,reward:5000000},
+ {t:"Kas mencapai Rp 200 jt",te:"Cash reaches Rp 200M",get:s=>s.cash,target:200000000,reward:10000000},
+ {t:"Kepercayaan 90%",te:"Trust at 90%",get:s=>Math.round(s.trust),target:90,reward:7500000},
+ {t:"Buka semua 5 unit usaha",te:"Open all 5 business units",get:s=>s.units.filter(u=>u.open).length,target:5,reward:15000000},
+ {t:"Anggota mencapai 500 orang",te:"Reach 500 members",get:s=>s.members,target:500,reward:20000000},
+ {t:"Kas mencapai Rp 500 jt",te:"Cash reaches Rp 500M",get:s=>s.cash,target:500000000,reward:30000000},
+];
+
+let lang="id", playing=false, speed=1, timer=null;
+let S=null;
+function freshState(){
+ return {day:1,cash:75000000,members:128,trust:72,shu:0,boost:1,boostDays:0,totalProfit:0,
+  units:UNIT_DEFS.map(d=>({...d,level:1,soldToday:0,revToday:0})),
+  loans:[],applicants:[],missionsDone:[],history:[75000000],log:[],eventIn:ri(5,8),evaluated:false};
+}
+function save(){try{localStorage.setItem("kopdes-save",JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem("kopdes-save");if(r){S=JSON.parse(r);return true}}catch(e){}return false}
+function log(msg){S.log.unshift({day:S.day,msg});S.log=S.log.slice(0,30)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function newApplicant(){
+ const riskPick=Math.random();const risk=riskPick<.45?"low":riskPick<.8?"mid":"high";
+ const amount=[2000000,3000000,5000000,7500000,10000000,15000000][ri(0,5)];
+ const p=PURPOSES[ri(0,PURPOSES.length-1)];
+ return {name:NAMES[ri(0,NAMES.length-1)],face:FACES[ri(0,FACES.length-1)],amount,purpose:p[0],purposeEn:p[1],risk,tenor:[30,45,60][ri(0,2)]};
+}
+function ensureApplicants(){while(S.applicants.length<3)S.applicants.push(newApplicant())}
+
+function nextDay(){
+ if(!S)return;
+ S.day++;
+ let revenue=0,cogs=0,stockouts=0;
+ const memberFactor=Math.pow(S.members/128,.55);
+ const trustFactor=.55+S.trust/130;
+ for(const u of S.units){
+   u.soldToday=0;u.revToday=0;
+   if(!u.open)continue;
+   const priceFactor=Math.pow((u.cost*1.33)/u.price,1.45);
+   const staffCap=u.staff*34*(1+(u.level-1)*.25);
+   let demand=u.demand*memberFactor*trustFactor*priceFactor*S.boost*rnd(.82,1.18)*(1+(u.level-1)*.18);
+   demand=Math.min(demand,staffCap);
+   const sold=Math.max(0,Math.min(u.stock,Math.round(demand)));
+   if(demand>u.stock+2&&u.stock<demand*.6)stockouts++;
+   u.stock-=sold;u.soldToday=sold;u.revToday=sold*u.price;
+   revenue+=u.revToday;cogs+=sold*u.cost;
+ }
+ const wages=S.units.filter(u=>u.open).reduce((a,u)=>a+u.staff,0)*75000;
+ const ops=200000;
+ let loanIn=0,loanLoss=0;
+ for(const L of [...S.loans]){
+   const daily=L.total/L.tenor;
+   const defaultChance=L.risk==="high"?.006:L.risk==="mid"?.0025:.0008;
+   if(Math.random()<defaultChance&&L.paid<L.total*.7){
+     loanLoss+=L.total-L.paid;S.trust=clamp(S.trust-1.5,0,100);
+     log(`⚠️ Pinjaman <b>${L.name}</b> macet, sisa ${rp(L.total-L.paid)} tidak tertagih.`);
+     S.loans=S.loans.filter(x=>x!==L);continue;
+   }
+   L.paid+=daily;loanIn+=daily;L.left--;
+   if(L.left<=0){log(`✅ <b>${L.name}</b> melunasi pinjamannya. Terima kasih!`);S.trust=clamp(S.trust+.6,0,100);S.loans=S.loans.filter(x=>x!==L)}
+ }
+ const net=revenue-cogs-wages-ops+(loanIn*.18);
+ S.cash+=revenue-wages-ops+loanIn;
+ S.totalProfit+=net;
+ if(net>0)S.shu+=net*.5;
+ if(S.boostDays>0){S.boostDays--;if(S.boostDays===0)S.boost=1}
+ // members & trust drift
+ const fairPrices=S.units.filter(u=>u.open).every(u=>u.price<=u.cost*1.5);
+ let memberDelta=0;
+ if(S.trust>=62&&fairPrices)memberDelta=ri(0,4);
+ else if(S.trust>=45)memberDelta=ri(-1,2);
+ else memberDelta=-ri(1,3);
+ if(stockouts>=2){memberDelta-=ri(1,3);S.trust=clamp(S.trust-1.2,0,100);log(`📦 Stok kosong di ${stockouts} unit! Warga kecewa, segera restok.`)}
+ else if(stockouts===1)S.trust=clamp(S.trust-.4,0,100);
+ else S.trust=clamp(S.trust+.5,0,100);
+ if(!fairPrices)S.trust=clamp(S.trust-.8,0,100);
+ S.members=Math.max(60,S.members+memberDelta);
+ S.history.push(S.cash);if(S.history.length>60)S.history.shift();
+ if(revenue>0&&S.day%3===0)log(`🛒 Penjualan hari ini <b>${rp(revenue)}</b>, laba bersih <b>${rp(net)}</b>. Anggota ${num(S.members)} orang.`);
+ if(memberDelta>=3)log(`👥 <b>${memberDelta} anggota baru</b> bergabung! Total ${num(S.members)} anggota.`);
+ // missions
+ MISSIONS.forEach((m,i)=>{
+   if(!S.missionsDone.includes(i)&&m.get(S)>=m.target){
+     S.missionsDone.push(i);S.cash+=m.reward;
+     log(`🎯 Target tercapai: <b>${m.t}</b>! Bonus hibah ${rp(m.reward)}.`);
+     toast("🎯 "+(lang==="id"?"Target tercapai! Bonus ":"Mission complete! Bonus ")+rp(m.reward));
+   }
+ });
+ // events
+ S.eventIn--;
+ if(S.eventIn<=0){S.eventIn=ri(6,10);showEvent(EVENTS[ri(0,EVENTS.length-1)])}
+ if(S.day===181&&!S.evaluated){S.evaluated=true;showEvaluation()}
+ if(S.cash<0)showBailout();
+ ensureApplicants();save();render();
+}
+function showModal(html){$("modal").innerHTML=html;$("overlay").classList.add("show")}
+function hideModal(){$("overlay").classList.remove("show")}
+function showEvent(ev){
+ pause();
+ const t=lang==="id"?ev.t:ev.te,d=lang==="id"?ev.d:ev.de,a=lang==="id"?ev.a:ev.ae,b=lang==="id"?ev.b:ev.be;
+ showModal(`<div class="big">${ev.icon}</div><h3>${t}</h3><p>${d}</p>
+  <button onclick="pickEvent(0)">${a}</button><button class="alt" onclick="pickEvent(1)">${b}</button>`);
+ window._ev=ev;
+}
+function pickEvent(which){
+ const ev=window._ev;if(!ev)return hideModal();
+ const msg=which===0?ev.fa(S):ev.fb(S);
+ S.trust=clamp(S.trust,0,100);S.members=Math.max(40,S.members);
+ log(`${ev.icon} <b>${ev.t}</b> — ${msg}`);
+ hideModal();save();render();toast(ev.icon+" "+msg);
+}
+function showBailout(){
+ pause();
+ showModal(`<div class="big">🚨</div><h3>${lang==="id"?"Kas Minus!":"Cash Negative!"}</h3>
+ <p>${lang==="id"?"Kas kopdes habis. Ambil pinjaman darurat dari bank desa sebesar Rp 30 jt (bunga ringan), atau mulai ulang dari awal.":"The cooperative is out of cash. Take an emergency loan of Rp 30M, or restart."}</p>
+ <button onclick="bailout()">🏦 ${lang==="id"?"Pinjaman Darurat Rp 30 jt":"Emergency Loan Rp 30M"}</button>
+ <button class="alt" onclick="hideModal();resetGame(true)">${lang==="id"?"Mulai Ulang":"Restart"}</button>`);
+}
+function bailout(){S.cash+=30000000;S.trust=clamp(S.trust-4,0,100);log("🏦 Pinjaman darurat Rp 30 jt dicairkan. Hati-hati mengelola kas!");hideModal();save();render()}
+function showEvaluation(){
+ pause();
+ const score=Math.round(S.cash/1000000+S.members*1.2+S.trust*4+S.missionsDone.length*120);
+ const gelar=score>=1600?"🏆 Kopdes Percontohan Nasional":score>=1100?"🥇 Kopdes Maju":score>=700?"🥈 Kopdes Berkembang":"🥉 Kopdes Bertahan";
+ showModal(`<div class="big">🎓</div><h3>${lang==="id"?"Evaluasi 180 Hari":"180-Day Evaluation"}</h3>
+ <p><b style="font-size:19px">${gelar}</b><br>${lang==="id"?"Skor":"Score"}: <b>${num(score)}</b> • ${lang==="id"?"Kas":"Cash"} ${rp(S.cash)} • ${num(S.members)} ${lang==="id"?"anggota":"members"} • ${lang==="id"?"Kepercayaan":"Trust"} ${Math.round(S.trust)}%<br>${lang==="id"?"Kamu bisa lanjut bermain tanpa batas.":"You can keep playing endlessly."}</p>
+ <button onclick="hideModal()">${lang==="id"?"Lanjut Bermain ▶️":"Keep Playing ▶️"}</button>`);
+}
+function togglePlay(){playing?pause():play()}
+function play(){playing=true;$("tPlay").textContent=lang==="id"?"Jeda":"Pause";$("btnPlay").firstChild.textContent="⏸️ ";clearInterval(timer);timer=setInterval(nextDay,speed===1?1600:700)}
+function pause(){playing=false;clearInterval(timer);const b=$("btnPlay");if(b){b.firstChild.textContent="▶️ ";$("tPlay").textContent=lang==="id"?"Jalankan":"Play"}}
+function cycleSpeed(){speed=speed===1?2:1;$("btnSpeed").textContent="⏩ "+speed+"×";if(playing)play()}
+function unit(id){return S.units.find(u=>u.id===id)}
+function changePrice(id,dir){const u=unit(id);const step=Math.max(500,Math.round(u.cost*.05/500)*500);u.price=clamp(u.price+dir*step,Math.round(u.cost*.8),u.cost*3);save();render()}
+function restock(id,qty){const u=unit(id);const room=u.cap*(1+(u.level-1)*.6)-u.stock;const buy=Math.min(qty,Math.floor(room));if(buy<=0)return toast(lang==="id"?"Gudang sudah penuh 📦":"Warehouse full 📦");const cost=buy*u.cost;if(S.cash<cost)return toast(lang==="id"?"Kas tidak cukup 💸":"Not enough cash 💸");S.cash-=cost;u.stock+=buy;log(`📦 Restok <b>${u.name}</b> +${buy} (${rp(cost)}).`);save();render()}
+function upgrade(id){const u=unit(id);const cost=u.level*20000000;if(S.cash<cost)return toast(lang==="id"?"Kas tidak cukup 💸":"Not enough cash 💸");S.cash-=cost;u.level++;log(`⬆️ <b>${u.name}</b> naik ke level ${u.level}! Kapasitas & pelanggan bertambah.`);toast("⬆️ "+u.name+" Lv."+u.level);save();render()}
+function hire(id){const u=unit(id);if(u.staff>=6)return toast(lang==="id"?"Karyawan sudah maksimal":"Max staff");u.staff++;log(`🧑‍🤝‍🧑 Karyawan baru di <b>${u.name}</b> (total ${u.staff}).`);save();render()}
+function fire(id){const u=unit(id);if(u.staff<=1)return toast(lang==="id"?"Minimal 1 karyawan":"At least 1 staff");u.staff--;save();render()}
+function unlock(id){const u=unit(id);if(S.cash<u.unlock)return toast(lang==="id"?"Kas tidak cukup, butuh "+rp(u.unlock):"Need "+rp(u.unlock));S.cash-=u.unlock;u.open=true;u.stock=Math.round(u.cap*.4);S.trust=clamp(S.trust+3,0,100);log(`🎉 Unit baru dibuka: <b>${u.name}</b>! Warga menyambut gembira.`);toast("🎉 "+u.name);save();render()}
+function approveLoan(i){
+ const a=S.applicants[i];if(!a)return;
+ if(S.cash<a.amount)return toast(lang==="id"?"Kas tidak cukup untuk pinjaman ini 💸":"Not enough cash 💸");
+ const rate=a.risk==="low"?.10:a.risk==="mid"?.16:.24;
+ S.cash-=a.amount;
+ S.loans.push({name:a.name,amount:a.amount,total:a.amount*(1+rate),paid:0,tenor:a.tenor,left:a.tenor,risk:a.risk});
+ S.applicants.splice(i,1);ensureApplicants();
+ S.trust=clamp(S.trust+1,0,100);
+ log(`🤝 Pinjaman <b>${rp(a.amount)}</b> untuk <b>${a.name}</b> (${a.purpose.toLowerCase()}) disetujui.`);
+ save();render();
+}
+function rejectLoan(i){const a=S.applicants[i];if(!a)return;S.applicants.splice(i,1);ensureApplicants();S.trust=clamp(S.trust-.5,0,100);log(`🙏 Pengajuan <b>${a.name}</b> belum bisa disetujui.`);save();render()}
+function bagiSHU(){
+ if(S.shu<1000000)return toast(lang==="id"?"SHU belum cukup (min. Rp 1 jt), kumpulkan laba dulu 🎁":"SHU too small yet (min Rp 1M) 🎁");
+ if(S.cash<S.shu)return toast(lang==="id"?"Kas tidak cukup untuk bagi SHU 💸":"Not enough cash 💸");
+ const amt=S.shu;S.cash-=amt;S.shu=0;
+ const gain=clamp(amt/4000000,2,10);S.trust=clamp(S.trust+gain,0,100);
+ const newMembers=ri(3,10);S.members+=newMembers;
+ log(`🎁 <b>SHU ${rp(amt)}</b> dibagikan ke anggota! Kepercayaan naik, ${newMembers} anggota baru bergabung.`);
+ toast("🎁 SHU "+rp(amt));save();render();
+}
+function resetGame(force){
+ if(!force&&!confirm(lang==="id"?"Mulai ulang kopdes dari awal? Progres tersimpan akan hilang.":"Restart? Saved progress will be lost."))return;
+ pause();S=freshState();ensureApplicants();
+ log("🏪 <b>Kopdes Merah Putih</b> resmi dibuka! Modal awal Rp 75 jt, 128 anggota. Selamat mengelola, Ketua!");
+ save();render();toast(lang==="id"?"Kopdes baru dibuka 🏪":"New kopdes opened 🏪");
+}
+const I18N={
+ id:{subtitle:"KELOLA KOPERASI DESAMU",kCash:"💰 Kas Koperasi",kDay:"📅 Hari",kMembers:"👥 Anggota",kTrust:"❤️ Kepercayaan",tNext:"Hari Berikutnya",tShu:"Bagi SHU",tReset:"Ulang",hUnits:"🏪 Unit Usaha",hLoans:"🤝 Simpan Pinjam — Pengajuan Anggota",hMissions:"🎯 Target Desa",hChart:"📈 Grafik Kas",hLog:"📰 Kabar Desa",wmText:"Dibuat oleh"},
+ en:{subtitle:"MANAGE YOUR VILLAGE COOPERATIVE",kCash:"💰 Cooperative Cash",kDay:"📅 Day",kMembers:"👥 Members",kTrust:"❤️ Trust",tNext:"Next Day",tShu:"Share SHU",tReset:"Restart",hUnits:"🏪 Business Units",hLoans:"🤝 Loans — Member Applications",hMissions:"🎯 Village Goals",hChart:"📈 Cash Chart",hLog:"📰 Village News",wmText:"Made by"}
+};
+function setLang(l){lang=l;document.documentElement.lang=l;$("langId").classList.toggle("on",l==="id");$("langEn").classList.toggle("on",l==="en");for(const k in I18N[l]){const el=$(k);if(el)el.textContent=I18N[l][k]}$("tPlay").textContent=playing?(l==="id"?"Jeda":"Pause"):(l==="id"?"Jalankan":"Play");render()}
+function render(){
+ if(!S)return;
+ const L=lang==="id";
+ $("vCash").textContent=rp(S.cash);
+ $("vCash").style.color=S.cash<0?"var(--red)":"";
+ $("vCashSub").textContent=(L?"SHU terkumpul ":"SHU pool ")+rp(S.shu);
+ $("vDay").textContent=(L?"Hari ke-":"Day ")+S.day;
+ const months=L?["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"]:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ const d=new Date(2026,0,S.day);
+ $("vDate").textContent=d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear()+(S.boostDays>0?` • 🔥 ${L?"Ramai":"Busy"} ×${S.boost}`:"");
+ $("vMembers").textContent=num(S.members);
+ $("vMembersSub").textContent=L?"warga desa anggota":"villager members";
+ $("vTrust").textContent=Math.round(S.trust)+"%";
+ $("trustBar").style.width=S.trust+"%";
+ $("btnShu").style.opacity=S.shu>=1000000?1:.65;
+ $("units").innerHTML=S.units.map(u=>{
+   const cap=Math.round(u.cap*(1+(u.level-1)*.6));
+   if(!u.open)return `<div class="card locked"><div class="uhead"><div class="uicon">${u.icon}</div><div><b>${L?u.name:u.en}</b><span>${L?u.desc:u.descEn}</span></div><span class="lvl">🔒</span></div>
+    <button class="unlock" onclick="unlock('${u.id}')">🔓 ${L?"Buka Unit":"Open Unit"} — ${rp(u.unlock)}</button></div>`;
+   const margin=Math.round((u.price/u.cost-1)*100);
+   return `<div class="card"><div class="uhead"><div class="uicon">${u.icon}</div><div><b>${L?u.name:u.en}</b><span>${L?u.desc:u.descEn}</span></div><span class="lvl">Lv.${u.level}</span></div>
+   <div class="rows">
+     <div><span>📦 ${L?"Stok":"Stock"}</span><b>${num(u.stock)} / ${num(cap)}</b></div>
+     <div class="stockbar"><i style="width:${clamp(u.stock/cap*100,0,100)}%"></i></div>
+     <div><span>🛒 ${L?"Terjual kemarin":"Sold yesterday"}</span><b>${num(u.soldToday)} (${rp(u.revToday)})</b></div>
+     <div><span>🏷️ ${L?"Harga modal":"Cost price"}</span><b>${rp(u.cost)}</b></div>
+     <div><span>🧑‍🤝‍🧑 ${L?"Karyawan":"Staff"}</span><b>${u.staff} (${rp(u.staff*75000)}/${L?"hari":"day"})</b></div>
+   </div>
+   <div class="pricectl"><button onclick="changePrice('${u.id}',-1)">−</button><div class="pv">${rp(u.price)}<small>${L?"HARGA JUAL":"SELL PRICE"} • ${L?"margin":"margin"} ${margin}%</small></div><button onclick="changePrice('${u.id}',1)">+</button></div>
+   <div class="btnrow">
+     <button onclick="restock('${u.id}',50)">📦 +50</button>
+     <button class="alt" onclick="restock('${u.id}',9999)">${L?"Penuhi":"Fill"}</button>
+     <button class="alt" onclick="hire('${u.id}')">➕ ${L?"Karyawan":"Staff"}</button>
+     <button class="alt" onclick="fire('${u.id}')">➖</button>
+     <button class="gold" onclick="upgrade('${u.id}')">⬆️ ${rp(u.level*20000000)}</button>
+   </div></div>`;
+ }).join("");
+ $("loans").innerHTML=S.applicants.map((a,i)=>{
+   const rate=a.risk==="low"?"10%":a.risk==="mid"?"16%":"24%";
+   const riskTxt=L?({low:"Risiko rendah",mid:"Risiko sedang",high:"Risiko tinggi"}[a.risk]):({low:"Low risk",mid:"Medium risk",high:"High risk"}[a.risk]);
+   return `<div class="loan"><div class="avatar">${a.face}</div><div class="info"><b>${a.name} — ${rp(a.amount)}</b>${L?a.purpose:a.purposeEn} • ${a.tenor} ${L?"hari":"days"} • ${L?"bunga":"interest"} ${rate}<br><span class="risk ${a.risk}">${riskTxt}</span></div>
+   <button onclick="approveLoan(${i})">✅</button><button class="no" onclick="rejectLoan(${i})">✖️</button></div>`;
+ }).join("")||`<div style="color:var(--muted);font-weight:600">${L?"Belum ada pengajuan.":"No applications."}</div>`;
+ const loanTotal=S.loans.reduce((a,l)=>a+(l.total-l.paid),0);
+ $("activeLoans").textContent=S.loans.length?`💳 ${S.loans.length} ${L?"pinjaman aktif, sisa tagihan":"active loans, outstanding"} ${rp(loanTotal)}`:(L?"Belum ada pinjaman aktif.":"No active loans.");
+ $("missions").innerHTML=MISSIONS.map((m,i)=>{
+   const done=S.missionsDone.includes(i);const cur=m.get(S);
+   const prog=m.target>=1000000?rp(cur)+" / "+rp(m.target):num(Math.min(cur,m.target))+" / "+num(m.target);
+   return `<div class="mission ${done?"done":""}"><div class="box">${done?"✓":""}</div><div>${L?m.t:m.te}<br><small style="color:var(--muted);font-weight:700">${L?"Bonus":"Reward"} ${rp(m.reward)}</small></div><div class="prog">${done?"✅":prog}</div></div>`;
+ }).join("");
+ $("log").innerHTML=S.log.map(x=>`<div><b>${L?"Hari":"Day"} ${x.day}</b> — ${x.msg}</div>`).join("");
+ drawChart();
+}
+function drawChart(){
+ const c=$("chart");if(!c)return;const x=c.getContext("2d");
+ const W=c.width,H=c.height;x.clearRect(0,0,W,H);
+ const data=S.history;if(data.length<2)return;
+ const min=Math.min(...data,0),max=Math.max(...data)*1.05||1;
+ x.strokeStyle="#e7ddc9";x.lineWidth=1;
+ for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke()}
+ x.beginPath();
+ data.forEach((v,i)=>{const px=i/(data.length-1)*(W-16)+8;const py=H-10-((v-min)/(max-min))*(H-24);i===0?x.moveTo(px,py):x.lineTo(px,py)});
+ x.strokeStyle="#1e7d46";x.lineWidth=3;x.lineJoin="round";x.stroke();
+ x.lineTo(W-8,H-4);x.lineTo(8,H-4);x.closePath();x.fillStyle="rgba(30,125,70,.14)";x.fill();
+ x.fillStyle="#145c33";x.font="bold 13px system-ui";x.fillText(rp(data[data.length-1]),10,16);
+}
+if(!load()){S=freshState();log("🏪 <b>Kopdes Merah Putih</b> resmi dibuka! Modal awal Rp 75 jt, 128 anggota. Selamat mengelola, Ketua!")}
+ensureApplicants();render();
+</script>
+</body>
+</html>
